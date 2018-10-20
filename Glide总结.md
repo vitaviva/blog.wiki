@@ -1,0 +1,20 @@
+主要关注几个方面
+* 生命周期
+* 下载
+* decode
+* 缓存
+* Gif显示
+
+
+1. with()方法返回的是一个RequestManager，requestManager实现LifeCycleListener
+
+1. 不管你在Glide.with()方法中传入的是Activity、FragmentActivity、v4包下的Fragment、还是app包下的Fragment，最终的流程都是一样的，那就是会向当前的Activity当中添加一个隐藏的Fragment。具体添加的逻辑是在上述代码的第117行和第141行，分别对应的app包和v4包下的两种Fragment的情况。那么这里为什么要添加一个隐藏的Fragment呢？因为Glide需要知道加载的生命周期。很简单的一个道理，如果你在某个Activity上正在加载着一张图片，结果图片还没加载出来，Activity就被用户关掉了，那么图片还应该继续加载吗？当然不应该。可是Glide并没有办法知道Activity的生命周期，于是Glide就使用了添加隐藏Fragment的这种小技巧，因为Fragment的生命周期和Activity是同步的，如果Activity被销毁了，Fragment是可以监听到的，这样Glide就可以捕获这个事件并停止图片加载了。
+1. requestManager的load会返回requestBuilder, 调用into
+
+1. 不同的source都对应不同的decoder，比如BitmapDrawableDecoder，decode过程很复杂，经过一些列变化，最后转换成Bitmap或者Drawable，因为只有Bitmap或者Drawable才能显示到ImageView上
+
+1. 实现了一个GifDrawable类型，继承Drawable类，实现了Drawable类的draw方法， draw通过getCurrentFrame拿到当前帧进行绘制。同时GifDrawable实现了FrameCallback，主线程通过new Handler(Looper.getMainLooper(), new FrameLoaderCallback())不断的回调FrameCallback，在onFrameReady回调中通过Drawable的invalidateSelf方法进行重绘。
+
+1. 4.0之前 Featcher通过重写getId可以设置缓存key，4.0之后不暴露这个方法了，看源码是通过Engin#load:keyFactory.buildKey生成的
+
+1. 内存缓存没有用系统的LruCache，有个自己的LruCache类，原理差不多，也是通过LinkedHashMap，缓存的流程概括起来说就是 如果能从内存缓存当中读取到要加载的图片，那么就直接进行回调，如果读取不到的话，才会开启线程执行后面的图片加载逻辑
