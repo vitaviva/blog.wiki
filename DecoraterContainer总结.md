@@ -1,0 +1,8 @@
+1. DecoraterContainer有两部分构成，VieoPlayerView，以及依附在其上面的若干Decorater
+1. 全局VideoPlayer单例，提供RenderView，提供推拉流管理
+1. DecoraterContainer，VideoPlayerViewbindToVideoPlayer实际上，VideoPlayer反向set自己到DecoraterContainer
+1. DecoraterContainer本身相当于Window
+1. DecoraterCOntainer实现SlideView功能，可以滑动清屏
+1. Decorater并不是View，相当于一个activity，接受Container的生命周期管理，包括onCreate， onResume, onBind，onUnbind，onPause,onDestroy，Decorater可以注册全部或者部分回调
+1. 列表页，详情页，全局页之间切换时，VideoPlayer单例状态不变，可以实现不断流切换，
+1. 进入全屏时，通过获取FullScreenActivity的DecoraterContainer(VideoPlayerView),讲当前decorater拷贝到FullScreenActivity，直接使用，Decorater中的View已经创建好了，非常高效
