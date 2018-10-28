@@ -14,3 +14,8 @@
 1. 滑动时应该也是scroller逻辑（走draw，不走measure和layout）
 1. 数据变化时，只有变化的子View重新走onBind
 1. Support24会后，DiffUtil会提高性能（及时调用notifyDataSetChanged也只针对diff的item局部刷新）
+
+
+# Scroller
+1. computeScroll中基本上只是更新Scroller的mScrollX，和mScrollY，然后invalidate，下次draw时，根据scroll的偏移对canvas做translate，传递给子View进行绘制 ？ 
+1. 子View超出父View大小的情况（ScrollView这种），传给子View的Canvas是多大？ View是否可以基于父View大小的Canvas上绘制自己？
